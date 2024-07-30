@@ -20,7 +20,7 @@ We will cover those in reverse order, because chances are you're here for vendor
 
 Target Audience: **developer vendoring buildah into podman**
 
-(@edsantiago can you add what's needed to run this.  Apparently Perl and the json.PM, maybe more.)
+(@edsantiago can you add what's needed to run this.  Apparently Perl and then json.PM, LWP/UserAgent.pm, maybe more.)
 
 Most of the time the vendoring will go smoothly. If you're reading this it's because things haven't gone smoothly. Most likely the **bud** tests are failing: either the patching step, or the `bud` tests themselves. You should now run, from your buildah-vendor branch:
 ```console
