@@ -1,14 +1,12 @@
-[ 2022-04-20 this is still under development ]
-
 This document describes the **Buildah Vendor Treadmill**, a two-part system used for easing the burden of vendoring buildah into podman. The two parts are:
 
 1. **sync** - run periodically by a human (as of this writing, Ed). In theory this is very simple:
    1. Preserve current set of treadmill patches (i.e. results of last sync + fixes)
-   1. `git pull` to bring in latest podman @ main
-   1. Rebase the treadmill PR onto podman @ main
-   1. Bump `go.mod`, pull `buildah @ main`, and `make vendor`. `git commit` this
-   1. Apply rolling set of treadmill fixes (if any) and `git commit`
-   1. run a few tests; fix any problems
+   1. `git pull` to bring in latest podman @ main;
+   1. Rebase the treadmill PR onto podman @ main;
+   1. Bump `go.mod`, pull `buildah @ main`, and `make vendor`. `git commit` this;
+   1. Apply rolling set of treadmill fixes (if any) and `git commit`;
+   1. run a few tests; fix any problems;
    1. (It's a little trickier than that, and for the most part Ed worries about it so you don't have to)
 2. **pick** - run ad hoc by a developer needing to vendor in a new buildah into podman. This
 is the part that you, dear reader, probably want to know about.
@@ -19,7 +17,7 @@ We will cover those in reverse order, because chances are you're here for vendor
 
 ## For Vendoring Buildah (Start Here)
 
-Target Audience: **developer vendoring buildah into podman**
+Target Audience: **a developer vendoring buildah into podman**
 
 Most of the time the vendoring will go smoothly. If you're reading this it's because things haven't gone smoothly. Most likely the **bud** tests are failing: either the patching step, or the `bud` tests themselves. You should now run, from your buildah-vendor branch:
 ```console
@@ -34,7 +32,7 @@ As we gain experience with this process, please update this document to reflect 
 
 ***
 
-## For Daily Integration (What Ed Does)
+## For Periodic Integration (What Ed Does)
 
 Target audience: **someone willing to run the sync step daily/weekly and fix problems**. This is what Ed does periodically. Steps involved:
 - keep a `vendor_buildah_latest` branch active
@@ -78,7 +76,7 @@ all modules verified
 Applying: tweaks for running buildah tests under podman
 Checking patch tests/helpers.bash...
 Applied patch tests/helpers.bash cleanly.
-+ /home/esm/src/atomic/2018-02.podman/libpod/test/buildah-bud/apply-podman-deltas
++ /home/esm/.../podman/test/buildah-bud/apply-podman-deltas
 |
 +---> All OK. It's now up to you to 'git push --force'
 |
@@ -86,8 +84,8 @@ Applied patch tests/helpers.bash cleanly.
 ```
 
 On several occasions it hasn't worked cleanly, the errors tend to fall into a small number of categories:
-* **man page checker** - new option gets added to `buildah bud`. Solution: look at the buildah PR, find the new docs, copy/paste them into `podman-build` man page. However, when this happens, you also need to check for:
-* **new options** - is parsed by podman, but you probably need to muck with ``buildahDefine.BuildOptions`` in [build.go](https://github.com/containers/podman/blob/main/cmd/podman/images/build.go). Possibly also do something so `podman-remote` will work.
+* **man page checker** - a new option got added to `buildah bud`. Solution: look at the corresponding buildah PR, find the new docs, copy/paste them into `podman-build` man page. However, when this happens, you also need to check for:
+* **new options** - these are parsed by podman, but you probably need to muck with ``buildahDefine.BuildOptions`` in [build.go](https://github.com/containers/podman/blob/main/cmd/podman/images/build.go). Possibly also do something so `podman-remote` will work.
   * if the new option makes no sense in podman-remote, you will want to add a `skip_if_remote` to [apply-podman-deltas](https://github.com/containers/podman/blob/main/test/buildah-bud/apply-podman-deltas)
 * **other test failures** - maybe the new `buildah bud` tests don't pass under `podman build` and you just don't want to deal with fixing them now. You can add `skip`s to `apply-podman-deltas`
 * **conflicts** - when applying the buildah-bud-under-podman patches. Usually happens when someone edits buildah's `helpers.bash`. Solution: see the [buildah bud tests README](https://github.com/containers/podman/blob/main/test/buildah-bud/README.md) and take steps as needed. The failure message from the `buildah-vendor-treadmill` script will give step-by-step instructions, but some of those are handwavy.
