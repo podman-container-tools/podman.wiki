@@ -21,7 +21,7 @@ Target Audience: **a developer vendoring buildah into podman**
 
 Most of the time the vendoring will go smoothly. If you're reading this it's because things haven't gone smoothly. Most likely the **bud** tests are failing: either the patching step, or the `bud` tests themselves. You should now run, from your buildah-vendor branch:
 ```console
-$ sudo dnf install perl-open perl-JSON perl-libwww-perl
+$ sudo dnf install perl-open perl-JSON perl-libwww-perl perl-Term-ANSIColor
 $ hack/buildah-vendor-treadmill --pick
 ```
 This will identify the treadmill PR (currently [#13808](https://github.com/containers/podman/pull/13808)) and cherry-pick its patches onto your branch. If Ed hasn't been slacking, this will resolve your vendoring problems and you can `git commit --amend` (to update the commit message) then `git push --force` and make it past CI.
